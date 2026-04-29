@@ -27,7 +27,7 @@ public class SecurityConfiguration {
     }
 
     @Bean
-        public UserDetailsService userDetailsService(AccountService accountService) { 
+    public UserDetailsService userDetailsService(AccountService accountService) { 
         return new CustomUserDetailsService(accountService); 
     } 
 
@@ -74,7 +74,7 @@ public class SecurityConfiguration {
                     .failureUrl("/login?error")
                     .successHandler(customSuccessHandler(accountService)) 
                     .permitAll())
-                .exceptionHandling(ex->ex.accessDeniedPage("/access-denied"))
+                .exceptionHandling(ex->ex.accessDeniedPage("/login"))
 
                 .sessionManagement((sessionManagement) -> sessionManagement 
                     .sessionCreationPolicy(SessionCreationPolicy.ALWAYS) 

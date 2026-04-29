@@ -228,33 +228,12 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                 </div>
               </div>
             </div>
-
-            <div class="why__box why__box--stats">
-              <div class="why__stats">
-                <div class="why-stat">
-                  <div class="why-stat__value">50M+</div>
-                  <div class="why-stat__label">Happy Students</div>
-                </div>
-                <div class="why-stat">
-                  <div class="why-stat__value">190K+</div>
-                  <div class="why-stat__label">Quality Courses</div>
-                </div>
-                <div class="why-stat">
-                  <div class="why-stat__value">70K+</div>
-                  <div class="why-stat__label">Expert Instructors</div>
-                </div>
-                <div class="why-stat">
-                  <div class="why-stat__value">180+</div>
-                  <div class="why-stat__label">Countries Reached</div>
-                </div>
-              </div>
-            </div>
           </section>
 
           <!-- Featured courses -->
           <section class="home-featured">
             <div class="section-header">
-              <h2>Popular courses</h2>
+              <h2>Newest courses</h2>
             </div>
 
             <div class="home-featured__grid">
@@ -301,16 +280,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                     <p class="course-card__instructor">
                       by ${course.account.fullname}
                     </p>
-
-                    <div class="course-card__meta">
-                      <span>42h 30m</span>
-                      <span>•</span>
-                      <span>89,234 students</span>
-                    </div>
-
-                    <div class="course-card__rating">
-                      ⭐ 4.8 <span>(1,234)</span>
-                    </div>
 
                     <div class="course-card__footer">
                       <div class="course-card__price-box">

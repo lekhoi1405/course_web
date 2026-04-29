@@ -27,11 +27,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
           </div>
 
           <!-- Filter Tabs -->
-          <div class="enrollments-tabs">
-            <button class="enroll-tab active">All (3)</button>
-            <button class="enroll-tab">In Progress (1)</button>
-            <button class="enroll-tab">Completed (2)</button>
-          </div>
 
           <!-- Course List -->
           <div class="enrollments-list">
@@ -53,30 +48,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                   </p>
                   <p class="enrollment-description">${course.courseDesc}</p>
 
-                  <div class="enrollment-progress-section">
-                    <div class="progress-header">
-                      <span class="progress-label">Progress</span>
-                      <span class="progress-percent">35%</span>
-                    </div>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 35%"></div>
-                    </div>
-                  </div>
-
-                  <div class="enrollment-meta">
-                    <span class="meta-item">
-                      <img
-                        src="/images/enrollments/icon_time.svg"
-                        alt="Time"
-                        width="14"
-                        height="14"
-                      />
-                      Last watched 2023-10-01
-                    </span>
-                    <span class="meta-dot">•</span>
-                    <span class="meta-item">42 lessons</span>
-                  </div>
-
                   <form action="/client/enrollment/continue" method="POST">
                   <input type="hidden" name="courseId" value="${course.id}" />
                   <div class="enrollment-actions">
@@ -97,17 +68,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
             </c:forEach>
           </div>
 
-          <!-- Pagination -->
-          <div class="enrollments-pagination">
-            <button class="pagination-btn prev" disabled>
-              <span>‹</span> Previous
-            </button>
-            <div class="pagination-numbers">
-              <span class="page-num active">1</span>
-              <span class="page-num">2</span>
-            </div>
-            <button class="pagination-btn next">Next <span>›</span></button>
-          </div>
         </div>
       </div>
     </div>
@@ -116,47 +76,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
     <jsp:include page="../layout/footer.jsp" />
     <!-- footer end -->
 
-    <script>
-      // Notification Panel Logic
-      const openBtn = document.getElementById("openNotiBtn");
-      const closeBtn = document.getElementById("closeNotiBtn");
-      const overlay = document.getElementById("notiOverlay");
-      const panel = document.getElementById("notiPanel");
-
-      function openPanel() {
-        panel.classList.add("show");
-        overlay.classList.add("show");
-        openBtn.setAttribute("aria-expanded", "true");
-      }
-
-      function closePanel() {
-        panel.classList.remove("show");
-        overlay.classList.remove("show");
-        openBtn.setAttribute("aria-expanded", "false");
-      }
-
-      if (openBtn) {
-        openBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          panel.classList.contains("show") ? closePanel() : openPanel();
-        });
-      }
-      if (closeBtn) closeBtn.addEventListener("click", closePanel);
-      if (overlay) overlay.addEventListener("click", closePanel);
-      document.addEventListener(
-        "keydown",
-        (e) => e.key === "Escape" && closePanel()
-      );
-
-      if (panel) {
-        panel.addEventListener("click", (e) => {
-          const item = e.target.closest(".noti-item.unread");
-          if (!item) return;
-          item.classList.remove("unread");
-          item.querySelector(".noti-dot")?.remove();
-        });
-      }
-    </script>
   </body>
 </html>
 <c:if test="${not empty message}">

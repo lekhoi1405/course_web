@@ -61,7 +61,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                             ${course.courseTitle}
                           </h4>
                           <div class="checkout-course-price">
-                            <span class="checkout-original-price">$49.99</span>
                             <span class="checkout-current-price"
                               ><fmt:formatNumber
                                 value="${course.originalPrice}"
@@ -95,94 +94,63 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                 </div>
 
                 <!-- Voucher Input -->
-                <div class="voucher-input-group" id="voucherInputGroup">
+  
+            <c:if test="${total == totalAfterDiscount}">
+                <form
+                    action="/client/apply/promotion"
+                    method="post"
+                    style="display: block"
+                  ><div class="voucher-input-group" id="voucherInputGroup">
                   <input
                     type="text"
                     class="voucher-input"
                     id="voucherInput"
                     placeholder="Nhập mã voucher"
+                    name ="code"
                   />
+                    <input
+                      type="hidden"
+                      name="${_csrf.parameterName}"
+                      value="${_csrf.token}"
+                    />
                   <button class="voucher-apply-btn" id="voucherApplyBtn">
                     Áp dụng
                   </button>
-                </div>
-
-                <!-- Voucher Applied (hidden by default) -->
-                <div
-                  class="voucher-applied"
-                  id="voucherApplied"
-                  style="display: none"
-                >
-                  <div class="voucher-applied-header">
-                    <div class="voucher-applied-info">
-                      <span class="voucher-code" id="appliedVoucherCode"
-                        >WELCOME20</span
-                      >
-                      <span class="voucher-status">
-                        <svg
-                          class="voucher-status-icon"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                        >
-                          <path d="M20 6L9 17l-5-5" />
-                        </svg>
-                        Đã áp dụng
-                      </span>
-                    </div>
-                    <button class="voucher-remove-btn" id="voucherRemoveBtn">
-                      Xóa
-                    </button>
                   </div>
-                  <p class="voucher-applied-desc" id="appliedVoucherDesc">
-                    Giảm 20% cho đơn hàng đầu tiên
-                  </p>
-                  <p
-                    class="voucher-applied-discount"
-                    id="appliedVoucherDiscount"
+                </form>         
+            </c:if>
+                <c:if test="${total > totalAfterDiscount}">
+                  <!-- Voucher Applied (hidden by default) -->
+                  <div
+                    class="voucher-applied"
+                    id="voucherApplied"
                   >
-                    Giảm $26.99
-                  </p>
-                </div>
-              </div>
-
-              <!-- Payment Methods -->
-              <div class="checkout-payment-card">
-                <h3 class="checkout-section-title">Phương thức thanh toán</h3>
-
-                <div class="payment-methods">
-                  <label class="payment-method selected">
-                    <input type="radio" name="payment" value="momo" checked />
-                    <div class="payment-method-content">
-                      <div class="payment-icon momo-icon">
-                        <img src="/images/myCart/icon_momo.svg" alt="MoMo" />
-                      </div>
-                      <div class="payment-info">
-                        <span class="payment-name">Ví điện tử MoMo</span>
-                        <span class="payment-desc"
-                          >Thanh toán qua ứng dụng MoMo</span
-                        >
+                    <div class="voucher-applied-header">
+                      <div class="voucher-applied-info">
+                        <span class="voucher-status">
+                          <svg
+                            class="voucher-status-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path d="M20 6L9 17l-5-5" />
+                          </svg>
+                          Đã áp dụng
+                        </span>
                       </div>
                     </div>
-                  </label>
-
-                  <label class="payment-method">
-                    <input type="radio" name="payment" value="bank" />
-                    <div class="payment-method-content">
-                      <div class="payment-icon bank-icon">
-                        <img src="/images/myCart/icon_bank.svg" alt="Bank" />
-                      </div>
-                      <div class="payment-info">
-                        <span class="payment-name">Chuyển khoản ngân hàng</span>
-                        <span class="payment-desc"
-                          >Chuyển khoản qua tài khoản ngân hàng</span
-                        >
-                      </div>
-                    </div>
-                  </label>
-                </div>
+                    <p
+                      class="voucher-applied-discount"
+                      id="appliedVoucherDiscount"
+                    >
+                      Giảm <fmt:formatNumber value="${discount}" type="number" />đ 
+                    </p>
+                  </div>
+                </c:if>
               </div>
+
             </div>
 
             <!-- Right Column - Payment Summary -->
@@ -198,7 +166,7 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                 <div class="summary-row">
                   <span class="summary-label">Giảm giá:</span>
                   <span class="summary-value discount" id="summaryDiscount"
-                    >-$0.00</span
+                    ><fmt:formatNumber value="${discount}" type="number" />đ</span
                   >
                 </div>
 
@@ -207,7 +175,7 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                 <div class="summary-row total">
                   <span class="summary-label">Tổng thanh toán:</span>
                   <span class="summary-value total-price" id="summaryTotal"
-                    >$0.00</span
+                    ><fmt:formatNumber value="${totalAfterDiscount}" type="number" />đ</span
                   >
                 </div>
 
@@ -219,10 +187,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                   value="${_csrf.token}"
                 />
               </form>
-                <p class="checkout-terms">
-                  Bằng việc thanh toán, bạn đồng ý với<br />
-                  <a href="#">Điều khoản sử dụng</a>
-                </p>
               </div>
             </div>
           </div>
@@ -235,3 +199,14 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
     <!-- footer end -->
   </body>
 </html>
+<c:if test="${not empty error}">
+  <script>
+    alert("${error}");
+  </script>
+</c:if>
+
+<c:if test="${not empty message}">
+  <script>
+    alert("voucher valid");
+  </script>
+</c:if>

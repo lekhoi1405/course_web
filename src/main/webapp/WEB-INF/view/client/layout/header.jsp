@@ -5,10 +5,21 @@ contentType="text/html" pageEncoding="UTF-8"%>
   <header class="header">
     <div class="container header-inner">
       <div class="brand">
-        <div class="logo">
-          <img src="/images/logo.svg" alt="EduLearn" />
-        </div>
-        <div class="name-brand">EduLearn</div>
+        <a
+          href="/"
+          style="
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: inherit;
+            gap: 10px;
+          "
+        >
+          <div class="logo">
+            <img src="/images/logo.svg" alt="EduLearn" />
+          </div>
+          <div class="name-brand">EduLearn</div>
+        </a>
       </div>
 
       <nav class="nav">
@@ -47,21 +58,6 @@ contentType="text/html" pageEncoding="UTF-8"%>
               height="20"
             />
           </a>
-
-          <button
-            class="notification-btn icon-badge"
-            id="openNotiBtn"
-            aria-haspopup="dialog"
-            aria-expanded="false"
-            data-count="3"
-          >
-            <img
-              src="/images/userHeader/icon_noti.svg"
-              alt="Notifications"
-              width="20"
-              height="20"
-            />
-          </button>
 
           <div class="user-profile-wrapper">
             <button

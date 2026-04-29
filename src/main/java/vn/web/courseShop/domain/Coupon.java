@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -34,10 +36,31 @@ public class Coupon {
     @Column(length = 30)
     private String status; 
     private long discountPercent;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate start_date;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate end_date;
-
-    
+    private String couponUniqueCode;
+    private String couponName;
+    private int maxUser;
+    public int getMaxUser() {
+        return maxUser;
+    }
+    public void setMaxUser(int maxUser) {
+        this.maxUser = maxUser;
+    }
+    public String getCouponName() {
+        return couponName;
+    }
+    public void setCouponName(String couponName) {
+        this.couponName = couponName;
+    }
+    public String getCouponUniqueCode() {
+        return couponUniqueCode;
+    }
+    public void setCouponUniqueCode(String couponUniqueCode) {
+        this.couponUniqueCode = couponUniqueCode;
+    }
     public List<CouponDetail> getCouponDetails() {
         return couponDetails;
     }

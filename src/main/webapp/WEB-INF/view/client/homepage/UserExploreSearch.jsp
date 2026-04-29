@@ -45,7 +45,7 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
 
                   <input
                     type="text"
-                    placeholder="Search for courses, instructors, or topics..."
+                    placeholder="Search for courses"
                     name="search"
                   />
                   <button class="search-btn">Search</button>
@@ -112,28 +112,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                       ${course.account.fullname}
                     </p>
 
-                    <div class="explore-course-meta">
-                      <div class="students-count">
-                        <img
-                          src="/images/userDashboard/icon_pp.svg"
-                          alt="Students"
-                          width="16"
-                          height="16"
-                        />
-                        <span>89,234</span>
-                      </div>
-                      <div class="rating">
-                        <img
-                          src="/images/userDashboard/icon_star.svg"
-                          alt="Star"
-                          width="16"
-                          height="16"
-                        />
-                        <span class="rating-score">4.8</span>
-                        <span class="rating-count">(12,543)</span>
-                      </div>
-                    </div>
-
                     <div class="explore-course-footer">
                       <div class="price-box">
                         <span class="current-price"
@@ -153,40 +131,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                   </div>
                 </article>
               </c:forEach>
-            </div>
-
-            <!-- Pagination -->
-            <div class="pagination">
-              <button class="page-btn" disabled>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path d="M15 18l-6-6 6-6" />
-                </svg>
-                Previous
-              </button>
-              <div class="page-numbers">
-                <button class="page-num active">1</button>
-                <button class="page-num">2</button>
-              </div>
-              <button class="page-btn">
-                Next
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path d="M9 18l6-6-6-6" />
-                </svg>
-              </button>
             </div>
           </section>
         </div>

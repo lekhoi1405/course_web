@@ -1,5 +1,7 @@
 package vn.web.courseShop.controller.client;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -36,25 +38,35 @@ public class HomePageController {
     //Get homepage
     @GetMapping("/")
     public String getHomePage(Model model, HttpServletRequest httpServletRequest){
+        List<Course> allCoursePublic = this.courseService.handleFindAllCourseByStatus("published");
+        List<Course> allCoursePublicReverse = allCoursePublic.reversed();
+        List<Course> courseList = new ArrayList<>();
+        int count =0;
+        for (Course course : allCoursePublicReverse) {
+            if(count==4)break;
+            courseList.add(course);
+            count++;
+        }
         HttpSession session = httpServletRequest.getSession();
         if((String)session.getAttribute("email")==null){
-            List<Course> courses = this.courseService.handleFindAllPublicCourse();
-            model.addAttribute("list", courses);
+            model.addAttribute("list", courseList);
+            model.addAttribute("activePage", "home");
             return "client/homepage/HomePage";
         }
         String email = (String)session.getAttribute("email");
         Account account = this.accountService.handleGetAccountByEmail(email);
-        List<Course> courseList = this.courseService.handleGetAllCourses();
         List<Course> courses = this.courseService.handleShowAllCourseEnrollByAccount(account);
         model.addAttribute("list", courses);
         model.addAttribute("recommendList", courseList);
+        model.addAttribute("activePage", "home");
         return "client/homepage/UserDashboard";
     }
 
     @GetMapping("/explore")
     public String getExplorePage(Model model){
-        List<Course> courses = this.courseService.handleGetAllCourses();
+        List<Course> courses = this.courseService.handleFindAllCourseByStatus("published");
         model.addAttribute("list", courses);
+        model.addAttribute("activePage", "explore");
         return "client/homepage/UserExplore";
     }
 
@@ -64,6 +76,7 @@ public class HomePageController {
         model.addAttribute("list", courses);
         model.addAttribute("count", courses.size());
         model.addAttribute("title", search);
+        model.addAttribute("activePage", "explore");
         return "client/homepage/UserExploreSearch";
     }
 
@@ -78,6 +91,8 @@ public class HomePageController {
         if(bindingResult.hasErrors())return "client/auth/register";
         Account account = accountService.registerDTOToAccount(registerDTO);
         account.setRole(accountService.handleGetRoleByName("User"));
+        account.setStatus(true);
+        account.setCreated_date(LocalDate.now());
         account.setPassword(passwordEncoder.encode(registerDTO.getPassword()));
         accountService.handleSaveAccount(account);
         return "redirect:/login";

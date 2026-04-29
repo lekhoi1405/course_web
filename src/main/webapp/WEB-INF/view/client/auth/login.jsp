@@ -18,21 +18,19 @@ uri="http://java.sun.com/jsp/jstl/core"%>
           <h1 class="auth-title">Log In</h1>
           <form action="/login" method="post">
             <c:if test="${param.error != null}">
-              <div class="my-2" style="color: red">
-                Invalid email or password.
-              </div>
+              <div style="color: red">Invalid email or password.</div>
             </c:if>
             <c:if test="${param.logout != null}">
-              <div class="my-2" style="color: green">Logout successful.</div>
+              <div style="color: green">Logout successful.</div>
             </c:if>
             <c:if test="${param.expired == 'session_expired'}">
-              <div class="my-2" style="color: red">
+              <div style="color: red">
                 Phiên đăng nhập của bạn đã hết hạn. Vui lòng đăng nhập lại!
               </div>
             </c:if>
 
             <c:if test="${param.expired == 'account_in_use'}">
-              <div class="my-2" style="color: red">
+              <div style="color: red">
                 Tài khoản này đã được đăng nhập ở nơi khác!
               </div>
             </c:if>
@@ -82,17 +80,6 @@ uri="http://java.sun.com/jsp/jstl/core"%>
             <p>or</p>
             <span></span>
           </div>
-
-          <!-- Google button -->
-          <button class="auth-google-btn" type="button">
-            Continue with Google
-          </button>
-
-          <!-- Links -->
-          <div class="auth-extra">
-            <a href="#" class="auth-link">Forgot password?</a>
-          </div>
-
           <p class="auth-bottom-text">
             Don’t have an account?
             <a href="/register" class="auth-link">Sign up</a>

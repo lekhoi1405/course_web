@@ -29,17 +29,7 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
           <div class="course-main">
             <!-- HEADER CARD -->
             <div class="course-header-card">
-              <span class="badge--blue">Best Seller</span>
-
               <h1 class="course-title">${courseDTO.courseTitle}</h1>
-
-              <p class="course-meta">
-                Updated January 2025 • 42 hours • ${courseDTO.level}
-              </p>
-
-              <div class="rating-summary__stars no-textAlign">
-                <span class="stars" data-rating="4"></span>
-              </div>
 
               <p class="course-short-desc"></p>
             </div>
@@ -75,7 +65,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
             <div class="curriculum-box">
               <div class="curriculum-box__header">
                 <h2 class="section-title">Course Curriculum</h2>
-                <span class="curriculum-total">42 lessons</span>
               </div>
 
               <div class="curriculum-sections">
@@ -86,7 +75,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                       <div class="curriculum-section__title">
                         ${courseSection.title}
                       </div>
-                      <div class="curriculum-section__duration">12 min</div>
                     </div>
                     <c:forEach
                       var="courseLesson"
@@ -99,7 +87,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                               >${courseLesson.title}</span
                             >
                           </div>
-                          <span class="curriculum-lesson__time">2:10</span>
                         </li>
                       </ul>
                     </c:forEach>
@@ -121,7 +108,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
               <fmt:formatNumber value="${courseDTO.price}" type="number" />đ
             </div>
 
-            <button class="buy-btn">Buy Now</button>
             <form
               action="/client/add-to-cart/${courseDTO.courseId}"
               method="post"
@@ -131,7 +117,7 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                 name="${_csrf.parameterName}"
                 value="${_csrf.token}"
               />
-              <button class="cart-btn">Add to Cart</button>
+              <button class="buy-btn">Add to Cart</button>
             </form>
           </aside>
         </div>
