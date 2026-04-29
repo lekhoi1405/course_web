@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import vn.web.courseShop.controller.admin.AccountController;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpSession;
 import vn.web.courseShop.domain.Account;
@@ -12,7 +12,6 @@ import vn.web.courseShop.domain.CartDetail;
 import vn.web.courseShop.domain.Role;
 import vn.web.courseShop.domain.dto.RegisterDTO;
 import vn.web.courseShop.repository.AccountRepository;
-import vn.web.courseShop.repository.CartDetailRepository;
 import vn.web.courseShop.repository.EnrollmentRepository;
 import vn.web.courseShop.repository.RoleRepository;
 
@@ -22,11 +21,9 @@ public class AccountService {
     private final EnrollmentRepository enrollmentRepository;
     private final AccountRepository accountRepository;
     private final RoleRepository roleRepository;
-    private final CartDetailRepository cartDetailRepository;
-    AccountService(AccountRepository accountRepository,RoleRepository roleRepository,CartDetailRepository cartDetailRepository, EnrollmentRepository enrollmentRepository) {
+    AccountService(AccountRepository accountRepository,RoleRepository roleRepository, EnrollmentRepository enrollmentRepository) {
         this.accountRepository = accountRepository;
         this.roleRepository = roleRepository;
-        this.cartDetailRepository = cartDetailRepository;
         this.enrollmentRepository = enrollmentRepository;
     }  
 
@@ -53,6 +50,7 @@ public class AccountService {
     public boolean checkEmailExists(String mail){
         return accountRepository.existsByEmail(mail);
     }
+
     @Transactional(readOnly = true)
     public int countCartByAccount(HttpSession session){
         int count = 0;
@@ -68,5 +66,13 @@ public class AccountService {
         }
         return count;
     }
+    
+    public List<Account> handleGetAllAccount(){
+        Role role = this.roleRepository.findByName("User");
+        return this.accountRepository.findAllByRole(role);
+    }
 
+    public Account handleGetAccountById(long id){
+        return this.accountRepository.findById(id).get();
+    }
 }

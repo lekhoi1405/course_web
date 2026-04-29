@@ -36,112 +36,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
           </a>
         </div>
 
-        <!-- Statistics Cards -->
-        <div class="tutor-stats">
-          <div class="tutor-stat-card">
-            <img
-              src="/images/tutorCourses/container_student.svg"
-              alt="Students"
-              class="stat-icon"
-            />
-            <div class="stat-content">
-              <p class="stat-label">Total Students</p>
-              <p class="stat-value">1,234</p>
-            </div>
-          </div>
-
-          <div class="tutor-stat-card">
-            <img
-              src="/images/tutorCourses/container_revenue.svg"
-              alt="Revenue"
-              class="stat-icon"
-            />
-            <div class="stat-content">
-              <p class="stat-label">Total Revenue</p>
-              <p class="stat-value">$45,678</p>
-            </div>
-          </div>
-
-          <div class="tutor-stat-card">
-            <img
-              src="/images/tutorCourses/container_star.svg"
-              alt="Rating"
-              class="stat-icon"
-            />
-            <div class="stat-content">
-              <p class="stat-label">Average Rating</p>
-              <div class="stat-rating">
-                <span class="stat-value">4.8</span>
-                <div class="stat-stars">
-                  <img
-                    src="/images/tutorCourses/icon_star.svg"
-                    alt="Star"
-                    width="16"
-                    height="16"
-                  />
-                  <img
-                    src="/images/tutorCourses/icon_star.svg"
-                    alt="Star"
-                    width="16"
-                    height="16"
-                  />
-                  <img
-                    src="/images/tutorCourses/icon_star.svg"
-                    alt="Star"
-                    width="16"
-                    height="16"
-                  />
-                  <img
-                    src="/images/tutorCourses/icon_star.svg"
-                    alt="Star"
-                    width="16"
-                    height="16"
-                  />
-                  <img
-                    src="/images/tutorCourses/icon_star.svg"
-                    alt="Star"
-                    width="16"
-                    height="16"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Search & Filter -->
-        <div class="tutor-controls">
-          <div class="tutor-search-wrapper">
-            <img
-              src="/images/tutorCourses/icon_search.svg"
-              alt="Search"
-              class="search-icon"
-              width="20"
-              height="20"
-            />
-            <input
-              type="text"
-              class="tutor-search-input"
-              placeholder="Search courses..."
-            />
-          </div>
-          <button class="tutor-filter-btn">
-            <img
-              src="/images/tutorCourses/icon_filter.svg"
-              alt="Filter"
-              width="20"
-              height="20"
-            />
-            <span>All Courses (8)</span>
-            <img
-              src="/images/tutorCourses/icon_down.svg"
-              alt="Dropdown"
-              width="16"
-              height="16"
-            />
-          </button>
-        </div>
-
         <!-- Courses Table -->
         <div class="tutor-table-wrapper">
           <table class="tutor-courses-table">
@@ -215,14 +109,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
             </tbody>
           </table>
         </div>
-
-        <!-- Pagination -->
-        <div class="tutor-pagination">
-          <button class="page-btn" disabled>Previous</button>
-          <div class="page-info">Page 1 of 2</div>
-          <button class="page-btn">Next</button>
-        </div>
-      </div>
     </main>
 
     <!-- footer start -->

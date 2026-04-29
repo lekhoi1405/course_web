@@ -38,6 +38,8 @@ public class Invoice {
     @Column(precision = 12, scale = 2)
     private BigDecimal priceDiscounted;
 
+    private BigDecimal priceAfterDiscount;
+
     @Column(length = 30)
     private String status;
 
@@ -105,5 +107,13 @@ public class Invoice {
       this.purchaseDate = purchaseDate;
     }
 
-    private LocalDate purchaseDate; 
+    private LocalDate purchaseDate;
+
+    public BigDecimal getPriceAfterDiscount() {
+      return priceAfterDiscount;
+    }
+
+    public void setPriceAfterDiscount(BigDecimal priceAfterDiscount) {
+      this.priceAfterDiscount = priceAfterDiscount;
+    } 
 }

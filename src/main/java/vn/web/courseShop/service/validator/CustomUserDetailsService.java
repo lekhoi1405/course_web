@@ -19,15 +19,23 @@ public class CustomUserDetailsService implements UserDetailsService {
         this.accountService = accountService;
     }
     
-        @Override
+    @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         vn.web.courseShop.domain.Account account = this.accountService.handleGetAccountByEmail(username);
         if(account == null){
             throw new UsernameNotFoundException("Account not found: ");
         }
+        boolean enabled = true;
+        boolean accountNonExpired = true;
+        boolean credentialsNonExpired = true;
+        boolean accountNonLocked = account.isStatus();
          return new User( 
                 account.getEmail(), 
-                account.getPassword(), 
+                account.getPassword(),
+                enabled,
+                accountNonExpired,
+                credentialsNonExpired,
+                accountNonLocked, 
                 Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + account.getRole().getName()))); 
     }
 }

@@ -18,6 +18,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import vn.web.courseShop.domain.Account;
+import vn.web.courseShop.domain.Coupon;
 import vn.web.courseShop.domain.Course;
 import vn.web.courseShop.domain.dto.CourseDTO;
 import vn.web.courseShop.service.AccountService;
@@ -43,6 +44,7 @@ public class CourseController {
         String email = (String)session.getAttribute("email");
         List<Course> courses = this.courseService.handleGetCourseByTutorEmail(email);
         model.addAttribute("courses", courses);
+        model.addAttribute("activePage", "tutor");
         return "client/tutor/TutorCourses";
     }
 
@@ -58,6 +60,7 @@ public class CourseController {
         CourseDTO courseDTO = new CourseDTO();
         courseDTO.setCourseId(course.getId());
         model.addAttribute("courseDTO", courseDTO);
+        model.addAttribute("activePage", "tutor");
         return "client/tutor/AddCourse_Basic";
     }
     
@@ -71,6 +74,7 @@ public class CourseController {
         CourseDTO courseDTO = new CourseDTO();
         courseDTO = this.courseService.handleConvertCourseBasicToCourseDTO(course,courseDTO);
         model.addAttribute("courseDTO", courseDTO);
+        model.addAttribute("activePage", "tutor");
         return "client/tutor/AddCourse_Basic";
     }
 
@@ -87,7 +91,9 @@ public class CourseController {
             return "redirect:/client/tutor/course";
         }
         else if(action.equals("submitReview")){
-            //handle for submit review button
+            Course course = this.courseService.handleFindCourseById(courseDTO.getCourseId());
+            course.setStatus("pending");
+            courseService.handleCreateCourseBasic(file, course, courseDTO);
             return "redirect:/client/tutor/course";
         }
         Course course = this.courseService.handleFindCourseById(courseDTO.getCourseId());
@@ -110,6 +116,7 @@ public class CourseController {
         CourseDTO courseDTO = new CourseDTO();
         courseDTO = this.courseService.handleConvertCourseCurriculumToCourseDTO(courseDTO, course);
         model.addAttribute("courseDTO", courseDTO);
+        model.addAttribute("activePage", "tutor");
         return "client/tutor/AddCourse_Curriculum";
     }
 
@@ -124,7 +131,9 @@ public class CourseController {
             return "redirect:/client/tutor/course";
         }
         else if(action.equals("submitReview")){
-            //handle for submit review button
+            Course course = this.courseService.handleFindCourseById(courseDTO.getCourseId());
+            course.setStatus("pending");
+            this.courseService.handleCreateCourseCurriculum(courseDTO,course);
             return "redirect:/client/tutor/course";
         }
 
@@ -148,6 +157,7 @@ public class CourseController {
         CourseDTO courseDTO = new CourseDTO();
         courseDTO = this.courseService.handleConvertCourseSettingToCourseDTO(course,courseDTO);
         model.addAttribute("courseDTO", courseDTO);
+        model.addAttribute("activePage", "tutor");
         return "client/tutor/AddCourse_Settings";
     }
 
@@ -162,7 +172,9 @@ public class CourseController {
             return "redirect:/client/tutor/course";
         }
         else if(action.equals("submitReview")){
-            //handle for submit review button
+            Course course = courseService.handleFindCourseById(courseDTO.getCourseId());
+            this.courseService.handleCreateCourseSetting(course,courseDTO);
+            course.setStatus("pending");
             return "redirect:/client/tutor/course";
         }
         
@@ -219,8 +231,7 @@ public class CourseController {
         Account account = this.accountService.handleGetAccountByEmail(email);
         List<Course> courses = this.courseService.handleGetCourseAddedByAccount(account);
         List<Long> courseIds = this.courseService.handleGetAllCourseByAccountAndInvoice(account);
-        BigDecimal total = this.courseService.handleCourseTotal(account);
-        model.addAttribute("countCart", account.getCart().getCartDetails().size());
+        BigDecimal total = this.courseService.handleGetCourseTotalPrice(account);
         model.addAttribute("count", courseIds.size());
         model.addAttribute("total", total);
         model.addAttribute("listId", courseIds);
@@ -248,24 +259,49 @@ public class CourseController {
         return "redirect:/client/cart";
     }
 
-    @PostMapping("/client/payment")
+    @GetMapping("/client/payment")
     public String getPaymentPage(HttpServletRequest request, Model model){
         HttpSession session = request.getSession(false);
         String email = (String)session.getAttribute("email");
         Account account = this.accountService.handleGetAccountByEmail(email);
         Map<String, List<Course>> courses = this.courseService.handleGetCourseInvoice(account);
-        BigDecimal total = this.courseService.handleCourseTotal(account);
+        BigDecimal total = this.courseService.handleGetCourseTotalPrice(account);
+        BigDecimal totalAfterDiscount = this.courseService.handleGetCoursePriceAfterDiscount(account);
+        model.addAttribute("totalAfterDiscount", total);
+        if(totalAfterDiscount!=null ){
+            BigDecimal discount = total.subtract(totalAfterDiscount);
+            model.addAttribute("discount", discount);
+            model.addAttribute("totalAfterDiscount", totalAfterDiscount);
+            model.addAttribute("total", total);
+        }
         model.addAttribute("total", total);
         model.addAttribute("list", courses);
         return "client/cart/Payment";
     }
     
+    @PostMapping("/client/apply/promotion")
+    public String handleApplyPromotion(@RequestParam String code,HttpServletRequest request, RedirectAttributes redirectAttributes){
+         try {
+            HttpSession session = request.getSession(false);
+            String email = (String)session.getAttribute("email");
+            Account account = this.accountService.handleGetAccountByEmail(email);
+            this.courseService.handleCheckCoupon(code,account);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+       
+        return "redirect:/client/payment";
+    }
+
+
     @PostMapping("/client/payment/pay")
     public String handlePaySuccessfully(HttpServletRequest request,RedirectAttributes redirectAttributes){
         HttpSession session = request.getSession(false);
         String email = (String)session.getAttribute("email");
         Account account = this.accountService.handleGetAccountByEmail(email);
         this.courseService.handlePaymentSuccessfully(account);
+        session.setAttribute("cart", this.accountService.countCartByAccount(session));
+
         redirectAttributes.addFlashAttribute("message", "Thanh toán thành công!");
         return "redirect:/client/enrollment";
     }
@@ -277,6 +313,7 @@ public class CourseController {
         Account account = this.accountService.handleGetAccountByEmail(email);
         List<Course> courses = this.courseService.handleShowAllCourseEnrollByAccount(account);
         model.addAttribute("list", courses);
+        model.addAttribute("activePage", "enrollments");
         return "client/enrollment/Enrollments";
     }
 
@@ -287,7 +324,7 @@ public class CourseController {
         Account account = this.accountService.handleGetAccountByEmail(email);
         Course course = this.courseService.handleFindCourseById(courseId);
         model.addAttribute("course", course);
+        model.addAttribute("activePage", "enrollments");
         return "client/enrollment/LessonVideo";
     }
-
 }

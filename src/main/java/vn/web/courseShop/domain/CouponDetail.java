@@ -28,7 +28,6 @@ public class CouponDetail {
     private Coupon coupon;
 
     @Column(length = 50)
-    private String couponCode;
     private boolean isUsed;
     private LocalDate useDate;
     public List<Invoice> getInvoices() {
@@ -42,12 +41,6 @@ public class CouponDetail {
     }
     public void setCoupon(Coupon coupon) {
         this.coupon = coupon;
-    }
-    public String getCouponCode() {
-        return couponCode;
-    }
-    public void setCouponCode(String couponCode) {
-        this.couponCode = couponCode;
     }
     public boolean isUsed() {
         return isUsed;

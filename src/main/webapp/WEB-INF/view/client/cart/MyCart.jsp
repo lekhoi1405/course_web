@@ -21,7 +21,7 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
           <!-- Cart Header -->
           <div class="cart-header">
             <h1 class="cart-title">My Cart</h1>
-            <p class="cart-count">${countCart} courses in your cart</p>
+            <p class="cart-count">${sessionScope.cart} courses in your cart</p>
           </div>
 
           <div class="cart-content">
@@ -144,16 +144,9 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                   </div>
               </c:if>
               <c:if test="${not empty listId}">  
-              <form action="/client/payment" method="POST">
-              <button class="btn-checkout">
+              <a href="/client/payment" class="btn-checkout">
                 Thanh toán (<span>${count}</span>)
-              </button>
-              <input
-                  type="hidden"
-                  name="${_csrf.parameterName}"
-                  value="${_csrf.token}"
-                />
-              </form>
+              </a>
               </c:if>
             </div>
           </div>

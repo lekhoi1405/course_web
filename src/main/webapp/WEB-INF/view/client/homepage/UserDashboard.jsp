@@ -27,6 +27,7 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
           </section>
 
           <!-- Continue Learning Section -->
+          <c:if test = "${not empty list}">
           <section class="dashboard-section">
             <div class="section-header">
               <h2 class="section-title">Continue Learning</h2>
@@ -96,12 +97,13 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
               </c:forEach>
             </div>
           </section>
+          </c:if>
 
           <!-- Recommended For You Section -->
           <section class="dashboard-section">
             <div class="section-header">
-              <h2 class="section-title">Recommended for You</h2>
-              <a href="#" class="view-all">
+              <h2 class="section-title">Newest course</h2>
+              <a href="explore" class="view-all">
                 View All
                 <svg
                   width="16"
@@ -138,13 +140,6 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                     <p class="course-card__instructor">
                       by ${courseRecommend.account.fullname}
                     </p>
-
-                    <div class="course-card__rating">
-                      <span class="star-icon">★</span>
-                      <span class="rating-score">4.8</span>
-                      <span class="rating-count">(12,450 students)</span>
-                    </div>
-
                     <div class="course-card__footer">
                       <span class="course-card__price"
                         ><fmt:formatNumber
@@ -153,23 +148,12 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
                         />đ</span
                       >
 
-                      <button class="btn-add-cart">
-                        <svg
-                          width="14"
-                          height="14"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                        >
-                          <circle cx="9" cy="21" r="1"></circle>
-                          <circle cx="20" cy="21" r="1"></circle>
-                          <path
-                            d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"
-                          ></path>
-                        </svg>
-                        Add to Cart
-                      </button>
+                      <a
+                        style="text-decoration: none"
+                        href="/course/${courseRecommend.id}"
+                        class="view-course-btn"
+                        >View Course</a
+                      >
                     </div>
                   </div>
                 </article>

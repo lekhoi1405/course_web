@@ -1,6 +1,8 @@
 package vn.web.courseShop.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -17,6 +19,8 @@ import vn.web.courseShop.domain.Account;
 import vn.web.courseShop.domain.Cart;
 import vn.web.courseShop.domain.CartDetail;
 import vn.web.courseShop.domain.Category;
+import vn.web.courseShop.domain.Coupon;
+import vn.web.courseShop.domain.CouponDetail;
 import vn.web.courseShop.domain.Course;
 import vn.web.courseShop.domain.CoursePrerequisites;
 import vn.web.courseShop.domain.CourseTarget;
@@ -35,6 +39,8 @@ import vn.web.courseShop.repository.*;
 @Service
 public class CourseService {
 
+    private final CouponDetailRepository couponDetailRepository;
+
     private final AccountService accountService;
 
     private final InvoiceRepository invoiceRepository;
@@ -52,9 +58,13 @@ public class CourseService {
     private final CategoryRepository categoryRepository;
     private final CourseRepository courseRepository;
     private final UploadService uploadService;
+    private final CouponService couponService;
 
 
-    public CourseService (CourseRepository courseRepository,UploadService uploadService, CategoryRepository categoryRepository, LevelRepository levelRepository, AccountRepository accountRepository, CartRepository cartRepository, CartDetailRepository cartDetailRepository, EnrollmentRepository enrollmentRepository, InvoiceDetailRepository invoiceDetailRepository, InvoiceRepository invoiceRepository, AccountService accountService){
+    public CourseService (CourseRepository courseRepository,UploadService uploadService, CategoryRepository categoryRepository, 
+        LevelRepository levelRepository, AccountRepository accountRepository, CartRepository cartRepository, 
+        CartDetailRepository cartDetailRepository, EnrollmentRepository enrollmentRepository, 
+        InvoiceDetailRepository invoiceDetailRepository, InvoiceRepository invoiceRepository, AccountService accountService, CouponService couponService, CouponDetailRepository couponDetailRepository){
         this.courseRepository = courseRepository;
         this.uploadService = uploadService;
         this.categoryRepository = categoryRepository;
@@ -66,6 +76,8 @@ public class CourseService {
         this.invoiceDetailRepository = invoiceDetailRepository;
         this.invoiceRepository = invoiceRepository;
         this.accountService = accountService;
+        this.couponService = couponService;
+        this.couponDetailRepository = couponDetailRepository;
     }
 
     public List<Course> handleGetAllCourses(){
@@ -80,6 +92,7 @@ public class CourseService {
     }
 
     public Course handleSaveCourse(Course course){
+        course.setLastUpdate(LocalDate.now());
         return this.courseRepository.save(course);
     }
 
@@ -156,7 +169,7 @@ public class CourseService {
             course.setTargets(newTargets);
         }
 
-        courseRepository.save(course);
+        this.handleSaveCourse(course);
     }
 
     public CourseDTO handleConvertCourseCurriculumToCourseDTO(CourseDTO courseDTO, Course course){
@@ -250,7 +263,7 @@ public class CourseService {
                 course.getSections().add(section);
             }
         }
-        this.courseRepository.save(course);
+        this.handleSaveCourse(course);
     }
 
     public CourseDTO handleConvertCourseSettingToCourseDTO(Course course, CourseDTO courseDTO){
@@ -269,9 +282,20 @@ public class CourseService {
         course.setLevel(level);
         course.setCategory(category);
         course.setLanguage(courseDTO.getLanguage());
-        course.setOriginalPrice(courseDTO.getPrice());
-        course.setCurrency(courseDTO.getCurrency());
-        this.courseRepository.save(course);
+        if(courseDTO.getCurrency().equals("usd")){
+            course.setOriginalPrice(courseDTO.getPrice().multiply(BigDecimal.valueOf(25000)));
+            course.setCurrency("vnd");
+        }
+        else if(courseDTO.getCurrency().equals("eur")){
+            course.setOriginalPrice(courseDTO.getPrice().multiply(BigDecimal.valueOf(31000)));
+            course.setCurrency("vnd");
+        }
+        else{        
+            course.setOriginalPrice(courseDTO.getPrice());
+            course.setCurrency(courseDTO.getCurrency());
+        }
+
+        this.handleSaveCourse( course);
     }
 
     public CourseDTO handleConvertCourseToCourseDTO(Course course, CourseDTO courseDTO){
@@ -421,7 +445,8 @@ public class CourseService {
         return;
     }
 
-    public BigDecimal handleCourseTotal(Account account){
+    public BigDecimal handleGetCourseTotalPrice(Account account){
+
         List<Invoice> invoices = this.invoiceRepository.findAllByAccount(account);
         for (Invoice invoice : invoices) {
             if(invoice.getStatus().equals("pending")){
@@ -430,6 +455,19 @@ public class CourseService {
         }
         return null;   
     }
+
+
+    public BigDecimal handleGetCoursePriceAfterDiscount(Account account){
+
+        List<Invoice> invoices = this.invoiceRepository.findAllByAccount(account);
+        for (Invoice invoice : invoices) {
+            if(invoice.getStatus().equals("pending")){
+                return invoice.getPriceAfterDiscount();
+            }
+        }
+        return null;   
+    }
+
 
     public Map<String, List<Course>> handleGetCourseInvoice(Account account){
         List<Course> courses = new ArrayList<>();
@@ -459,15 +497,16 @@ public class CourseService {
     public void handlePaymentSuccessfully(Account account){
         List<Invoice> invoices = this.invoiceRepository.findAllByAccount(account);
         for (Invoice invoice : invoices) {
-            if(invoice.getStatus().equals("pending")){
-                for (InvoiceDetail invoiceDetail : invoice.getInvoiceDetails()) {Enrollment enrollment = new Enrollment();
+            if(invoice.getStatus().toLowerCase().equals("pending")){
+                for (InvoiceDetail invoiceDetail : invoice.getInvoiceDetails()) {
+                    Enrollment enrollment = new Enrollment();
                     enrollment.setAccount(account);
                     enrollment.setCourse(invoiceDetail.getCourse());
                     this.enrollmentRepository.save(enrollment);
                 }
+                invoice.setStatus("success");  
             }
-            invoice.setStatus("success");                 
-            return;
+                           
         }
     }
 
@@ -475,7 +514,10 @@ public class CourseService {
         List<Enrollment> enrollments = this.enrollmentRepository.findAllByAccount(account);
         List<Course> courses = new ArrayList<>();
         for (Enrollment enrollment : enrollments) {
-            courses.add(enrollment.getCourse());
+            if(enrollment.getCourse().getStatus().toLowerCase().equals("published")){
+                courses.add(enrollment.getCourse());
+            }
+
         }
         return courses;
     }
@@ -491,15 +533,80 @@ public class CourseService {
         }
         courseRepository.delete(course);
     }
-    public List<Course> handleFindAllPublicCourse(){
+
+    public void handleCheckCoupon(String code, Account account){
+        List<Invoice> invoices = this.invoiceRepository.findAllByAccount(account);
+        Invoice invoice = new Invoice();
+        for (Invoice temp : invoices) {
+            if(temp.getStatus().equals("pending")){
+                invoice = temp;
+            }
+        }
+        Coupon coupon = this.couponService.handleFindCouponWithCode(code);
+        if(coupon == null)throw new RuntimeException("Invalid code!");
+        if(coupon.getStatus().toLowerCase().equals("inactive"))throw new RuntimeException("Invalid code!");
+        int count = this.couponService.countCouponUsed(coupon);
+        if (count < coupon.getMaxUser() && !LocalDate.now().isBefore(coupon.getStart_date()) 
+            && !LocalDate.now().isAfter(coupon.getEnd_date())){
+            if(invoice.getPurchaseTotalPrice().compareTo(coupon.getMinPurchase()) >= 0){
+                BigDecimal totalPrice = invoice.getPurchaseTotalPrice();
+                BigDecimal percent = BigDecimal.valueOf(coupon.getDiscountPercent());
+                BigDecimal discountAmount = totalPrice.multiply(percent)
+                    .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+                invoice.setPriceDiscounted(discountAmount);
+                invoice.setPriceAfterDiscount(invoice.getPurchaseTotalPrice().subtract(discountAmount));
+                CouponDetail couponDetail = new CouponDetail();
+                List<Invoice> invoiceCouponDetailList = new ArrayList<>(); 
+                invoiceCouponDetailList.add(invoice);
+                couponDetail.setCoupon(coupon);
+                if (coupon.getCouponDetails() == null) {
+                    coupon.setCouponDetails(new ArrayList<>());
+                }
+                coupon.getCouponDetails().add(couponDetail);
+                couponDetail.setInvoices(invoices);
+                couponDetail.setUsed(false);
+                invoice.setCouponDetail(couponDetail);
+                this.couponDetailRepository.save(couponDetail);
+                this.invoiceRepository.save(invoice);
+            }else throw new RuntimeException("Ineligible invoice");   
+        }else throw new RuntimeException("voucher has expired!");  
+    }
+
+    public List<Course> handleFindAllCourseByStatus(String status){
+        List<Course> courses = this.courseRepository.findAll();
+        List<Course> courseResults = new ArrayList<>();
+        for (Course course : courses) {
+            if(course.getStatus().toLowerCase().equals(status.toLowerCase()))courseResults.add(course);
+        }
+        return courseResults;
+    }
+
+    public List<Course> handleFindAllCourse(){
         return this.courseRepository.findAll();
-    }   
+    }    
+
+    public Course handleGetCourseById(long id){
+        return this.courseRepository.findById(id).get();
+    }
 
     public List<Course> findCourseByTitle(String titleString){
         List<Course> courseResults = new ArrayList<>();
-        List<Course> courses = this.handleFindAllPublicCourse();
+        List<Course> courses = this.handleFindAllCourseByStatus("published");
         for (Course course : courses) {
             if(course.getCourseTitle().toLowerCase().contains(titleString.toLowerCase()))courseResults.add(course);
+        }
+        return courseResults;
+    }
+
+    public List<Course>handleFindAllLockedAndPublishCourse(){
+        List<Course> courseResults = new ArrayList<>();
+        List<Course> coursePublished = this.handleFindAllCourseByStatus("published");
+        List<Course> courseLocked = this.handleFindAllCourseByStatus("locked");
+        for (Course course : coursePublished) {
+            courseResults.add(course);
+        }
+        for (Course course : courseLocked) {
+            courseResults.add(course);
         }
         return courseResults;
     }

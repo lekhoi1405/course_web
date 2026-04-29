@@ -5,6 +5,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -79,6 +81,7 @@ public class Course {
 
     private long duration;
     private LocalDate submitDate;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate lastUpdate;
     private String currency;
 

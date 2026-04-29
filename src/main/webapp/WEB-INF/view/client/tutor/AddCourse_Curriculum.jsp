@@ -213,7 +213,10 @@ uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
                             class="lesson-delete-btn"
                             onclick="deleteLesson(${secStatus.index}, ${lessonStatus.index})"
                           >
-                            Delete
+                            <img
+                              src="/images/addCourse/button_delete.svg"
+                              width="28"
+                            />
                           </button>
                         </div>
 
@@ -283,31 +286,6 @@ uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
                                 onchange="updateFileName(this)"
                                 onclick="event.stopPropagation()"
                               />
-                            </div>
-                          </div>
-
-                          <div class="lesson-quiz-section">
-                            <div class="quiz-header">
-                              <img
-                                src="/images/addCourse/icon_quizz.svg"
-                                width="16"
-                              />
-                              <span>Quiz (Optional)</span>
-                            </div>
-                            <div class="quiz-row">
-                              <input
-                                type="text"
-                                class="quiz-input"
-                                placeholder="No quiz"
-                                readonly
-                              />
-                              <button class="btn-create-quiz" type="button">
-                                <img
-                                  src="/images/addCourse/icon_blackadd.svg"
-                                  width="14"
-                                />
-                                Create Quiz
-                              </button>
                             </div>
                           </div>
                         </div>
@@ -433,7 +411,7 @@ uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
               <input type="text" class="lesson-title-input"
                      name="sectionDTOs[\${secIdx}].lessons[\${lessonIdx}].title"
                      placeholder="Enter lesson title" value="Lesson \${lessonIdx+1}: Enter lesson title"/>
-              <button type="button" class="lesson-delete-btn" onclick="deleteLesson(\${secIdx}, \${lessonIdx})">Delete</button>
+              <button type="button" class="lesson-delete-btn" onclick="deleteLesson(\${secIdx}, \${lessonIdx})"><img src="/images/addCourse/button_delete.svg" width="28" /></button>
             </div>
 
             <div class="lesson-content-row">
@@ -451,17 +429,6 @@ uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
                   <span class="file-name">Upload document</span>
                   <input type="file" name="sectionDTOs[\${secIdx}].lessons[\${lessonIdx}].docFile"
                          accept=".pdf,.doc,.docx" style="display:none" onchange="updateFileName(this)" onclick="event.stopPropagation()"/>
-                </div>
-              </div>
-              <div class="lesson-quiz-section">
-                <div class="quiz-header">
-                  <img src="/images/addCourse/icon_quizz.svg" width="16" /> <span>Quiz (Optional)</span>
-                </div>
-                <div class="quiz-row">
-                  <input type="text" class="quiz-input" placeholder="No quiz" readonly />
-                  <button class="btn-create-quiz" type="button">
-                    <img src="/images/addCourse/icon_blackadd.svg" width="14" /> Create Quiz
-                  </button>
                 </div>
               </div>
             </div>

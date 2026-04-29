@@ -58,7 +58,7 @@ uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
             <!-- Date of Birth Card -->
             <div class="profile-card">
               <h3 class="profile-card-title">Date of Birth</h3>
-              <p class="profile-card-text">15 tháng 5, 1995</p>
+              <p class="profile-card-text">${account.dob}</p>
               <p class="profile-card-note">
                 This information is private and not visible to others
               </p>
