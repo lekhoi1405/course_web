@@ -25,12 +25,14 @@ The project is built with a robust **3-Layer Architecture** and secure access co
 * **Account Moderation:** Admin dashboard feature to monitor users and Ban/Unban accounts to enforce platform policies.
 
 ## 🗂️ Project Structure (MVC Architecture)
+```text
 src/main/java/com/courseweb/
 ├── config/       # Spring Security & Web MVC configurations
 ├── controller/   # Web controllers routing HTTP requests to JSP views
 ├── model/        # Database Entities (Course, User, Order, Discount, etc.)
 ├── repository/   # Spring Data JPA interfaces for database operations
 └── service/      # Core business logic (Checkout, Discount calculation, User moderation)
+```
 Setup & Installation
 1. Prerequisites
   JDK 17 or higher installed.
